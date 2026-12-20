@@ -1,0 +1,15 @@
+{
+  "name": "ulis-echecs",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Jeu d'échecs scolaire avec solo, multijoueur et musique jazz originale.",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "chess.js": "^1.4.0",
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1"
+  }
+}
