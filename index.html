@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173c32">
+  <title>ULIS ÉCHECS</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/socket.io/socket.io.js"></script>
+  
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" id="homeLink"><span>♟</span> ULIS ÉCHECS</a>
+    <div class="music-controls">
+      <button id="musicToggle" class="small-btn" aria-pressed="false">♫ Musique : arrêt</button>
+      <label class="volume">Volume <input id="volume" type="range" min="0" max="100" value="28"></label>
+    </div>
+  </header>
+
+  <main>
+    <section id="welcome" class="panel welcome">
+      <div class="hero-icon">♞ ♟ ♜</div>
+      <p class="eyebrow">LE CLUB D'ÉCHECS DE TA CLASSE</p>
+      <h1>Bienvenue sur<br><span>ULIS ÉCHECS</span></h1>
+      <p class="intro">Apprends, joue et progresse à ton rythme !</p>
+      <form id="nicknameForm" class="nickname-form">
+        <label for="nickname">Choisis ton pseudo pour commencer</label>
+        <input id="nickname" maxlength="18" placeholder="Exemple : Alex" required>
+        <button class="primary" type="submit">C'est parti ! <span>→</span></button>
+      </form>
+      <p class="tiny">Pas de compte, pas de mot de passe : juste un pseudo.</p>
+    </section>
+
+    <section id="menu" class="hidden">
+      <div class="welcome-line"><div><p class="eyebrow">BONJOUR</p><h1 id="helloName">Joueur !</h1></div><span class="avatar">♙</span></div>
+      <div class="menu-grid">
+        <button class="menu-card solo-card" data-view="solo"><span class="menu-icon">🤖</span><strong>Mode solo</strong><small>Jouer contre l'ordinateur</small></button>
+        <button class="menu-card multi-card" data-view="multi"><span class="menu-icon">♟♟</span><strong>Multijoueur</strong><small>Jouer avec un camarade</small></button>
+        <button class="menu-card learn-card" data-view="learn"><span class="menu-icon">📚</span><strong>Apprendre à jouer</strong><small>Découvrir les règles pas à pas</small></button>
+        <button class="menu-card progress-card" data-view="progress"><span class="menu-icon">🏆</span><strong>Ma progression</strong><small>Voir les conseils et les niveaux</small></button>
+      </div>
+    </section>
+
+    <section id="solo" class="panel hidden">
+      <button class="back" data-back>← Menu</button>
+      <p class="eyebrow">À TOI DE JOUER</p><h2>Choisis ton niveau</h2>
+      <p>Tu peux changer de niveau quand tu veux.</p>
+      <div class="levels" id="levels"></div>
+      <button id="startSolo" class="primary full">Commencer la partie</button>
+    </section>
+
+    <section id="multi" class="panel hidden">
+      <button class="back" data-back>← Menu</button>
+      <p class="eyebrow">À DEUX, C'EST ENCORE MIEUX</p><h2>Multijoueur</h2>
+      <div class="multi-actions">
+        <div class="subpanel"><h3>Créer une partie</h3><p>Un code sera créé. Donne-le à ton camarade.</p><button id="createRoom" class="primary full">Créer un code</button></div>
+        <div class="subpanel"><h3>Rejoindre une partie</h3><p>Entre le code donné par ton camarade.</p><input id="joinCode" placeholder="ULIS-1234" maxlength="9"><button id="joinRoom" class="secondary full">Rejoindre</button></div>
+      </div>
+      <p id="multiMessage" class="message" aria-live="polite"></p>
+      <div id="roomInfo" class="room-info hidden"></div>
+    </section>
+
+    <section id="learn" class="panel hidden">
+      <button class="back" data-back>← Menu</button>
+      <p class="eyebrow">LES ÉCHECS, C'EST FACILE !</p><h2>Apprendre à jouer</h2>
+      <div class="lesson-list">
+        <article><span>♙</span><div><h3>Le pion</h3><p>Il avance d'une case. Pour son premier déplacement, il peut avancer de deux cases. Il capture en diagonale.</p></div></article>
+        <article><span>♖</span><div><h3>La tour</h3><p>Elle se déplace en ligne droite : horizontalement ou verticalement.</p></div></article>
+        <article><span>♘</span><div><h3>Le cavalier</h3><p>Il se déplace en forme de L et peut sauter par-dessus les autres pièces.</p></div></article>
+        <article><span>♗</span><div><h3>Le fou</h3><p>Il se déplace en diagonale, d'autant de cases qu'il le souhaite.</p></div></article>
+        <article><span>♕</span><div><h3>La dame</h3><p>Elle peut se déplacer en ligne droite ou en diagonale.</p></div></article>
+        <article><span>♔</span><div><h3>Le roi</h3><p>Il avance d'une seule case dans toutes les directions. Il faut le protéger !</p></div></article>
+      </div>
+      <div class="tip"><strong>Le but du jeu</strong><p>Mettre le roi adverse échec et mat : il est attaqué et ne peut plus s'échapper.</p></div>
+    </section>
+
+    <section id="progress" class="panel hidden">
+      <button class="back" data-back>← Menu</button><p class="eyebrow">PETIT À PETIT, TU PROGRESSES</p><h2>Les 10 niveaux</h2>
+      <p>Commence au niveau 1 et augmente la difficulté quand tu te sens prêt.</p>
+      <div class="progress-levels" id="progressLevels"></div>
+    </section>
+
+    <section id="game" class="panel hidden">
+      <div class="game-head"><button class="back" data-back>← Menu</button><div><p class="eyebrow" id="gameMode">PARTIE</p><h2 id="gameTitle">À toi de jouer !</h2></div></div>
+      <div class="players"><div id="blackPlayer">♚ Adversaire</div><div id="whitePlayer">♔ Toi</div></div>
+      <div class="board-wrap"><div id="board" class="board" role="grid" aria-label="Échiquier"></div></div>
+      <p id="gameStatus" class="game-status" aria-live="polite">Les blancs commencent.</p>
+      <div class="game-actions"><button id="newGame" class="secondary">Nouvelle partie</button><button id="undoMove" class="secondary">Annuler</button></div>
+      <p class="tiny">Astuce : touche une pièce, puis la case où tu veux la déplacer.</p>
+    </section>
+  </main>
+
+  <footer>ULIS ÉCHECS · Un jeu pour apprendre ensemble</footer>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
